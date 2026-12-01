@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { MapPin, RefreshCw, Search, Send, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -121,12 +121,14 @@ function QuoteGroup({ group, selectedIds, disabled, onToggle, onSendOne }: {
   );
 }
 
-export function CaseQuotesPanel({ caseId, closed, onOfferSent, airbnbCandidates, airbnbSelectionSent }: {
+export function CaseQuotesPanel({ caseId, closed, onOfferSent, airbnbCandidates, airbnbSelectionSent, airbnbSearch }: {
   caseId: string;
   closed: boolean;
   onOfferSent?: () => void;
   airbnbCandidates: AlternativeStay[];
   airbnbSelectionSent: boolean;
+  /** Rendered between the supplier quotes and the Airbnb guide block. */
+  airbnbSearch?: ReactNode;
 }) {
   const [data, setData] = useState<CaseQuoteList>();
   const [loading, setLoading] = useState(true);
@@ -291,27 +293,8 @@ export function CaseQuotesPanel({ caseId, closed, onOfferSent, airbnbCandidates,
   }
 
   return (
+    <>
     <section aria-label="대체 숙소 추천" className="panel space-y-4 p-4">
-      <div className="space-y-2 border-b pb-4">
-        <h3 className="text-base font-semibold">Airbnb 탐색 결과에서 고른 숙소</h3>
-      <p role="status" className="text-sm font-medium">고객에게 보낼 숙소 {airbnbCandidates.length}/3곳</p>
-      {airbnbCandidates.length > 0 ? (
-        <ul className="space-y-1 text-sm">
-          {airbnbCandidates.map(stay => <li key={stay.id}>{stay.name} · {formatWon(stay.totalPrice)}</li>)}
-        </ul>
-      ) : <p className="text-sm text-muted-foreground">상단 자동 탐색 결과에서 숙소를 선택해 주세요.</p>}
-      <p className="text-sm text-muted-foreground">숙소명, 조회 총액, 링크를 고객 채팅에 보냅니다.</p>
-      {airbnbCandidates.length === 3 && !completeAirbnbSelection && (
-        <p className="text-sm text-muted-foreground">저장된 검색에서 요금과 Airbnb 링크가 있는 숙소 3곳을 선택해 주세요.</p>
-      )}
-      <Button type="button" disabled={closed || !completeAirbnbSelection || airbnbSending || airbnbAlreadySubmitted}
-        onClick={() => void sendAirbnbGuide()}>
-        <Send aria-hidden="true" />
-        {airbnbSending ? "안내 전송 중…" : "고객에게 제안"}
-      </Button>
-      {airbnbAlreadySubmitted && <p role="status">선택한 숙소 3곳을 고객 채팅에 안내했습니다.</p>}
-      {airbnbError?.selection === airbnbSelection && <p role="alert">{airbnbError.message}</p>}
-      </div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h3 className="text-base font-semibold">{caseId} 공급사 견적 추천</h3><p className="text-sm text-muted-foreground">시연용 가상 견적 · 같은 기간의 서로 다른 숙소 3곳을 고객에게 제안합니다. 전송은 예약 확정이 아닙니다.</p></div>
         <div className="flex flex-wrap gap-2">
@@ -350,5 +333,27 @@ export function CaseQuotesPanel({ caseId, closed, onOfferSent, airbnbCandidates,
         </Button>
       </div>
     </section>
+    {airbnbSearch}
+    <section aria-label="Airbnb 숙소 제안" className="panel space-y-2 p-4">
+      <h3 className="text-base font-semibold">Airbnb 탐색 결과에서 고른 숙소</h3>
+      <p role="status" className="text-sm font-medium">고객에게 보낼 숙소 {airbnbCandidates.length}/3곳</p>
+      {airbnbCandidates.length > 0 ? (
+        <ul className="space-y-1 text-sm">
+          {airbnbCandidates.map(stay => <li key={stay.id}>{stay.name} · {formatWon(stay.totalPrice)}</li>)}
+        </ul>
+      ) : <p className="text-sm text-muted-foreground">위 자동 탐색 결과에서 숙소를 선택해 주세요.</p>}
+      <p className="text-sm text-muted-foreground">숙소명, 조회 총액, 링크를 고객 채팅에 보냅니다.</p>
+      {airbnbCandidates.length === 3 && !completeAirbnbSelection && (
+        <p className="text-sm text-muted-foreground">저장된 검색에서 요금과 Airbnb 링크가 있는 숙소 3곳을 선택해 주세요.</p>
+      )}
+      <Button type="button" disabled={closed || !completeAirbnbSelection || airbnbSending || airbnbAlreadySubmitted}
+        onClick={() => void sendAirbnbGuide()}>
+        <Send aria-hidden="true" />
+        {airbnbSending ? "안내 전송 중…" : "고객에게 제안"}
+      </Button>
+      {airbnbAlreadySubmitted && <p role="status">선택한 숙소 3곳을 고객 채팅에 안내했습니다.</p>}
+      {airbnbError?.selection === airbnbSelection && <p role="alert">{airbnbError.message}</p>}
+    </section>
+    </>
   );
 }
