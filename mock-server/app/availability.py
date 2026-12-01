@@ -149,6 +149,12 @@ PRODUCTS = (
     Product("C", 2600, "DOUBLE", "스탠다드 더블", "STANDARD", False, 145000, 10000, (1, 1, 1)),
 )
 _REFERENCE_PRODUCTS = PRODUCTS
+# Fictional display names for the fixture hotels. Codes (HOTEL-A…) and quote IDs keep the letter.
+PROPERTY_NAMES = {"A": "제주 푸른돌 호텔", "B": "제주 해오름 스테이", "C": "제주 감귤나무 호텔"}
+
+
+def property_name(letter: str) -> str:
+    return PROPERTY_NAMES.get(letter, f"{letter}호텔")
 
 
 def _snapshot_quote_id(body: AvailabilitySearch, product: Product, base: int, fees: int, available: int) -> str:
@@ -210,7 +216,7 @@ def search_quotes(body: AvailabilitySearch, products: tuple[Product, ...] = PROD
                 continue
             quotes.append(AvailabilityQuote(
                 quoteId=_snapshot_quote_id(body, product, base, fees, available), source="SIMULATED_SUPPLIER",
-                propertyId=f"HOTEL-{product.letter}", propertyName=f"{product.letter}호텔",
+                propertyId=f"HOTEL-{product.letter}", propertyName=property_name(product.letter),
                 distanceMeters=product.distance, roomTypeId=f"ROOM-{product.letter}-{product.room_type}",
                 roomName=product.room_name, ratePlanId=f"RATE-{product.letter}-{product.rate_plan}",
                 maxAdults=2, breakfastIncluded=product.breakfast, availableRoomCount=available,
