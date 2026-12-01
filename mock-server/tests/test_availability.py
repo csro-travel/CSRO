@@ -22,10 +22,10 @@ REQUEST = {
 
 
 def expected_quote(letter, distance, room, room_name, rate, breakfast, count, base, fees):
-    # Independent transcription of Notion v0.1, not derived from app products.
+    # Independent transcription of Notion v0.1, not derived from app products. Display names were renamed on 2026-12-01.
     return {
         "quoteId": f"QUOTE-{letter}", "source": "SIMULATED_SUPPLIER", "propertyId": f"HOTEL-{letter}",
-        "propertyName": f"{letter}호텔", "distanceMeters": distance,
+        "propertyName": {"A": "제주 푸른돌 호텔", "B": "제주 해오름 스테이", "C": "제주 감귤나무 호텔"}[letter], "distanceMeters": distance,
         "roomTypeId": f"ROOM-{letter}-{room}", "roomName": room_name,
         "ratePlanId": f"RATE-{letter}-{rate}", "maxAdults": 2, "breakfastIncluded": breakfast,
         "availableRoomCount": count,

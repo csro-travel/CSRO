@@ -18,7 +18,7 @@ import uuid
 
 from .availability import (AvailabilityQuote, AvailabilityResponse, AvailabilitySearch,
                            CHECK_OUT, FIRST_NIGHT, InvalidSearch, PRODUCTS, Product,
-                           QuotePrice, _snapshot_quote_id)
+                           QuotePrice, _snapshot_quote_id, property_name)
 from .booking_models import BookingError, BookingOutcome, BookingRequest
 
 _TABLES = {"mock_products", "mock_night_inventory", "mock_quotes", "mock_booking_requests"}
@@ -137,7 +137,7 @@ class PostgresMockStore:
 
     def _seed_missing(self, connection):
         for index, product in enumerate(PRODUCTS):
-            values = (f"HOTEL-{product.letter}", f"{product.letter}호텔", f"ROOM-{product.letter}-{product.room_type}",
+            values = (f"HOTEL-{product.letter}", property_name(product.letter), f"ROOM-{product.letter}-{product.room_type}",
                       product.room_name, f"RATE-{product.letter}-{product.rate_plan}", 2, product.breakfast,
                       "NON_REFUNDABLE", Decimal("33.500000") + Decimal(index) * Decimal("0.005000"), Decimal("126.500000"))
             connection.execute("""
