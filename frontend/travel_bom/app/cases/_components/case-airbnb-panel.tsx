@@ -6,6 +6,7 @@ import type { AlternativeStay, BookingCase } from "@/lib/alternative-stays";
 import type { CaseDetail } from "../_types/case";
 
 const DAY_MS = 86_400_000;
+const todayInKorea = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
 
 export function CaseAirbnbPanel({ detail, closed, onSelectionChange }: {
   detail: CaseDetail;
@@ -29,15 +30,19 @@ export function CaseAirbnbPanel({ detail, closed, onSelectionChange }: {
     };
   }, [caseId, bookingId, hotelName, supplierStatus, checkInDate, checkOutDate, adults, currency, amount]);
 
+  // Airbnb only answers for future stays; a past check-in would fail the search with no reason shown.
+  const past = !!checkInDate && checkInDate < todayInKorea();
+
   return (
     <section aria-label="Airbnb 숙소 검색" className="panel space-y-4 p-4">
       <div>
         <h3 className="text-sm font-semibold">Airbnb 숙소 검색</h3>
-        <p className="text-sm text-muted-foreground">원예약 전체 기간의 상담사 검토용 후보입니다. 고객 제안에는 아래 견적 목록을 사용합니다.</p>
+        <p className="text-sm text-muted-foreground">원예약 전체 기간의 상담사 검토용 후보입니다. 고객 제안에는 위 공급사 견적을 사용합니다.</p>
       </div>
       {closed && <p className="text-sm text-muted-foreground">종료된 대응 건은 검색 이력만 조회할 수 있습니다.</p>}
+      {past && !closed && <p role="status" className="text-sm font-medium">체크인 날짜({checkInDate})가 지난 예약은 Airbnb에서 새로 검색할 수 없습니다. 대체 숙소는 위 공급사 견적 검색을 사용해 주세요.</p>}
       {booking ? <AlternativeSearchPanel caseId={caseId} bookingId={bookingId} caseBooking={booking}
-        closed={closed} onSelectionChange={onSelectionChange} />
+        closed={closed || past} onSelectionChange={onSelectionChange} />
         : <p role="status">원예약 기간, 인원 또는 원화 금액을 확인할 수 없어 검색할 수 없습니다.</p>}
     </section>
   );

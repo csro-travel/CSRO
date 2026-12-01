@@ -80,10 +80,8 @@ function CaseAlternativePanels({ detail, closed, onOfferSent }: {
     setAirbnbSelection({ stays, sent });
   }, []);
   return (
-    <>
-      <CaseAirbnbPanel detail={detail} closed={closed} onSelectionChange={updateAirbnbSelection} />
-      <CaseQuotesPanel caseId={detail.caseId} closed={closed} onOfferSent={onOfferSent}
-        airbnbCandidates={airbnbSelection.stays} airbnbSelectionSent={airbnbSelection.sent} />
-    </>
+    <CaseQuotesPanel caseId={detail.caseId} closed={closed} onOfferSent={onOfferSent}
+      airbnbCandidates={airbnbSelection.stays} airbnbSelectionSent={airbnbSelection.sent}
+      airbnbSearch={<CaseAirbnbPanel detail={detail} closed={closed} onSelectionChange={updateAirbnbSelection} />} />
   );
 }
