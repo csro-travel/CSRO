@@ -170,7 +170,11 @@ export function CasePostprocessing({ caseId, closed, onSaved }: {
   }
 
   return (
-    <div className="mt-3 space-y-2 border-t pt-3">
+    <div className="mt-3 space-y-2 border-t pt-3" aria-label="상담 기록 문서">
+      <div>
+        <h4 className="text-sm font-semibold">상담 기록 문서</h4>
+        <p className="text-xs text-muted-foreground">AI가 이 대응 건의 기록으로 초안을 씁니다. 상담사가 검토해 저장하면 DOCX 문서로 내려받을 수 있습니다. 대체 예약이 확정된 뒤에 만들 수 있습니다.</p>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         {draft?.finalized ? (
           <>
@@ -178,9 +182,9 @@ export function CasePostprocessing({ caseId, closed, onSaved }: {
             <span role="status" className="text-xs text-muted-foreground">문서 저장 완료 · 연결 업무 {draft.taskIds.length}건</span>
           </>
         ) : draft ? (
-          <Button variant="outline" disabled={closed || !!busy} onClick={() => void openDraft()}>초안 열기</Button>
+          <Button variant="outline" disabled={closed || !!busy} onClick={() => void openDraft()}>기록 초안 열기</Button>
         ) : !closed && (
-          <Button variant="outline" disabled={loading || !!busy} onClick={generateDraft}>초안 생성</Button>
+          <Button variant="outline" disabled={loading || !!busy} onClick={generateDraft}>AI 기록 초안 생성</Button>
         )}
       </div>
       {busy === "draft" && <p role="status" className="text-xs">초안을 생성하고 있습니다…</p>}
